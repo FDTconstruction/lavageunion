@@ -596,5 +596,46 @@
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeAll(); });
 </script>
 
+
+<!-- Témoins / Loi 25 : le suivi Metricool ne se charge qu'après consentement -->
+<style>
+#tm-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;max-width:560px;margin:0 auto;background:#fff;color:#1b2430;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:18px 20px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:none}
+#tm-banner p{margin:0 0 12px}
+#tm-banner .tm-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#tm-banner button{font:600 14px system-ui,sans-serif;border-radius:9px;padding:9px 18px;cursor:pointer;border:1.5px solid #085292}
+#tm-refuse{background:#fff;color:#085292}
+#tm-accept{background:#085292;color:#fff}
+#tm-link{position:fixed;left:10px;bottom:8px;z-index:9999;font:11px system-ui,sans-serif;color:rgba(20,30,50,.55)}
+</style>
+<div id="tm-banner" role="dialog" aria-live="polite" aria-label="Témoins">
+  <p id="tm-txt">Ce site utilise des témoins de mesure d'audience (Metricool) pour comprendre comment les visiteurs l'utilisent. Aucune donnée n'est recueillie sans votre accord, et vous pouvez changer d'avis en tout temps. <a id="tm-pol" href="confidentialite.html" style="color:#085292">Politique de confidentialité</a></p>
+  <div class="tm-btns"><button id="tm-refuse" type="button">Refuser</button><button id="tm-accept" type="button">Accepter</button></div>
+</div>
+<span id="tm-link"><a href="#" onclick="ouvrirTemoins(event)" style="color:inherit">Témoins</a> · <a href="confidentialite.html" style="color:inherit">Confidentialité</a></span>
+<script>
+(function(){
+  var KEY='temoins-stats', HASH='de620f64087a8d51a208710856184067', b=document.getElementById('tm-banner');
+  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  function load(){
+    if(window.__tmLoaded)return; window.__tmLoaded=true;
+    var s=document.createElement('script');
+    s.src='https://tracker.metricool.com/resources/be.js';
+    s.onload=function(){if(window.beTracker)beTracker.t({hash:HASH})};
+    document.head.appendChild(s);
+  }
+  window.ouvrirTemoins=function(e){if(e)e.preventDefault();b.style.display='block'};
+  document.getElementById('tm-accept').onclick=function(){set('oui');b.style.display='none';load()};
+  document.getElementById('tm-refuse').onclick=function(){set('non');b.style.display='none'};
+  if((navigator.language||'').toLowerCase().indexOf('en')===0){
+    document.getElementById('tm-txt').innerHTML='This website uses audience measurement cookies (Metricool) to understand how visitors use it. No data is collected without your consent, and you can change your mind at any time. <a href="privacy.html" style="color:#085292">Privacy policy</a>';
+    document.getElementById('tm-refuse').textContent='Decline';
+    document.getElementById('tm-accept').textContent='Accept';
+    b.setAttribute('aria-label','Cookies');
+  }
+  var v=get();
+  if(v==='oui')load(); else if(v!=='non')b.style.display='block';
+})();
+</script>
 </body>
 </html>
